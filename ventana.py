@@ -10,6 +10,7 @@ from pantallas.pantalla_ventas import PantallaVentas
 from pantallas.pantalla_productos import PantallaProductos
 from pantallas.pantalla_clientes import PantallaClientes
 from pantallas.pantalla_reportes import PantallaReportes
+from pantallas.pantalla_control import PantallaControl
 
 # Diccionario: clave -> clase de la pantalla.
 # Para agregar una pantalla nueva, se agrega una linea aca y una en OPCIONES.
@@ -18,6 +19,7 @@ PANTALLAS = {
     "productos": PantallaProductos,
     "clientes": PantallaClientes,
     "reportes": PantallaReportes,
+    "control": PantallaControl,
 }
 
 # Lista de tuplas (clave, texto del boton). Define el orden del menu.
@@ -26,6 +28,7 @@ OPCIONES = [
     ("productos", "Productos"),
     ("clientes", "Clientes"),
     ("reportes", "Reportes"),
+    ("control", "Control"),
 ]
 
 

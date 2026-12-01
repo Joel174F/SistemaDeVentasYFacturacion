@@ -90,3 +90,70 @@ def por_fecha(dia):
 
 def por_unidades(producto):
     return producto["unidades"]
+
+
+# ---------- Reportes mensuales ----------
+MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+         "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul",
+                "Ago", "Sep", "Oct", "Nov", "Dic"]
+
+
+def nombre_del_mes(mes, corto=False):
+    """'2026-11' -> 'Noviembre 2026' (o 'Nov 2026' si corto=True)."""
+    anio = mes[:4]
+    numero = int(mes[5:7])
+    nombres = MESES_CORTOS if corto else MESES
+    return nombres[numero - 1] + " " + anio
+
+
+def mes_anterior(mes):
+    """'2026-11' -> '2026-10'. Para enero vuelve a diciembre del anio anterior."""
+    anio = int(mes[:4])
+    numero = int(mes[5:7])
+    if numero == 1:
+        return f"{anio - 1}-12"
+    return f"{anio}-{numero - 1:02d}"
+
+
+def resumen_por_mes(ventas):
+    """
+    Una fila por cada mes con ventas, del mas reciente al mas antiguo:
+        {"mes": "2026-11", "cantidad": 5, "total": 221284.8, "promedio": 44256.96,
+         "variacion": 12.5, "grafico": "████"}
+    "variacion" es el cambio porcentual del total contra el MES ANTERIOR
+    (el mes calendario de antes). Si ese mes no tuvo ventas, vale None.
+    """
+    por_mes = {}
+    for venta in ventas:
+        mes = venta["fecha"][:7]            # '2026-11-16 08:02:12' -> '2026-11'
+        if mes not in por_mes:
+            por_mes[mes] = {"mes": mes, "cantidad": 0, "total": 0.0}
+        por_mes[mes]["cantidad"] += 1
+        por_mes[mes]["total"] += venta["totales"]["total"]
+
+    for fila in por_mes.values():
+        fila["total"] = round(fila["total"], 2)
+        fila["promedio"] = round(fila["total"] / fila["cantidad"], 2)
+
+    mayor = max((f["total"] for f in por_mes.values()), default=0)
+    for fila in por_mes.values():
+        previo = por_mes.get(mes_anterior(fila["mes"]))
+        if previo is None or previo["total"] == 0:
+            fila["variacion"] = None
+        else:
+            fila["variacion"] = round((fila["total"] - previo["total"]) / previo["total"] * 100, 1)
+        largo = round(fila["total"] / mayor * 12) if mayor > 0 else 0
+        fila["grafico"] = "█" * max(1, largo)
+
+    return sorted(por_mes.values(), key=por_mes_clave, reverse=True)
+
+
+def productos_mas_vendidos_del_mes(ventas, mes, limite=10):
+    """Lo mismo que productos_mas_vendidos, pero solo con las ventas de ese mes."""
+    del_mes = [v for v in ventas if v["fecha"][:7] == mes]
+    return productos_mas_vendidos(del_mes, limite)
+
+
+def por_mes_clave(fila):
+    return fila["mes"]

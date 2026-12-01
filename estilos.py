@@ -34,6 +34,7 @@ FUENTES = {
     "menu_titulo": ("Segoe UI", 18, "bold"),
     "chica": ("Segoe UI", 9),
     "total": ("Segoe UI", 20, "bold"),
+    "numero": ("Segoe UI", 16, "bold"),
 }
 
 ESPACIOS = {
@@ -56,6 +57,7 @@ ICONOS = {
     "buscar": "🔍",
     "agregar": "➕",
     "reportes": "📈",
+    "control": "📋",
 }
 
 

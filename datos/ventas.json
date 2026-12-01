@@ -176,5 +176,51 @@
       "iva": 28402.08,
       "total": 163650.08
     }
+  },
+  {
+    "numero": 6,
+    "fecha": "2026-11-30 20:09:15",
+    "cliente_codigo": 0,
+    "cliente_nombre": "Consumidor Final",
+    "items": [
+      {
+        "codigo": 4,
+        "nombre": "Fideos 500g",
+        "precio": 1500.0,
+        "cantidad": 2,
+        "subtotal": 3000.0
+      }
+    ],
+    "totales": {
+      "subtotal": 3000.0,
+      "porcentaje_descuento": 0,
+      "descuento": 0.0,
+      "neto": 3000.0,
+      "iva": 630.0,
+      "total": 3630.0
+    }
+  },
+  {
+    "numero": 7,
+    "fecha": "2026-11-30 20:10:57",
+    "cliente_codigo": 0,
+    "cliente_nombre": "Consumidor Final",
+    "items": [
+      {
+        "codigo": 4,
+        "nombre": "Fideos 500g",
+        "precio": 1500.0,
+        "cantidad": 2,
+        "subtotal": 3000.0
+      }
+    ],
+    "totales": {
+      "subtotal": 3000.0,
+      "porcentaje_descuento": 0,
+      "descuento": 0.0,
+      "neto": 3000.0,
+      "iva": 630.0,
+      "total": 3630.0
+    }
   }
 ]

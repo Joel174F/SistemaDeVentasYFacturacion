@@ -39,7 +39,7 @@ def validar_datos(nombre, precio, stock):
 
     # 2. Convertir precio a float y stock a int
     try:
-        precio = float(precio)
+        precio = float(str(precio).strip().replace(",","."))
     except ValueError:
         return False, "El precio debe ser un número", nombre, 0.0, 0
 
@@ -53,7 +53,10 @@ def validar_datos(nombre, precio, stock):
         return False, "El precio no puede ser negativo", nombre, precio, stock
     if stock < 0:
         return False, "El stock no puede ser negativo", nombre, precio, stock
-
+    if precio > 1000000:
+        return False, "el precio no puede superar 1.000.000",nombre,precio,stock
+    if stock > 100000:
+        return False, "el stock no puede superar 100.000",nombre,precio,stock
     return True, "", nombre, precio, stock
 
 
@@ -64,7 +67,10 @@ def agregar_producto(nombre, precio, stock):
         return False, mensaje
 
     # 4. Leer la lista, agregar el diccionario y guardar
-    productos = cargar_productos()
+    productos=cargar_productos()
+    for p in productos:
+        if p["nombre"].lower() == nombre.lower():
+         return False, "Ya existe un producto con ese nombre"
     nuevo = {
         "codigo": siguiente_codigo(productos),
         "nombre": nombre,
