@@ -88,11 +88,23 @@ class PantallaProductos(tk.Frame):
         if fila is None:
             messagebox.showwarning("Atencion", "Elegi un producto de la tabla.")
             return
+
+        nombre = self.campo_nombre.obtener()
+        precio = self.campo_precio.obtener()
+        stock = self.campo_stock.obtener()
+
+        # Aviso antes de guardar el cambio: si responde que no, no se toca nada
+        pregunta = (
+            f"¿Estas seguro de que queres modificar '{fila['nombre']}'?\n\n"
+            f"Nombre: {nombre}\n"
+            f"Precio: {precio}\n"
+            f"Stock: {stock}"
+        )
+        if not messagebox.askyesno("Confirmar cambios", pregunta):
+            return
+
         ok, mensaje = logica_productos.modificar_producto(
-            fila["codigo"],
-            self.campo_nombre.obtener(),
-            self.campo_precio.obtener(),
-            self.campo_stock.obtener(),
+            fila["codigo"], nombre, precio, stock,
         )
         self.mostrar_resultado(ok, mensaje)
 

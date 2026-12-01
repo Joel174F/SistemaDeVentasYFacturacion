@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "codigo": 1,
+    "nombre": "Azucar x 1kg",
+    "precio": 800.0,
+    "stock": 20
+  },
+  {
+    "codigo": 2,
+    "nombre": "Yerba",
+    "precio": 5000.0,
+    "stock": 20
+  },
+  {
+    "codigo": 3,
+    "nombre": "Aceite x 900ml",
+    "precio": 1500.0,
+    "stock": 20
+  },
+  {
+    "codigo": 4,
+    "nombre": "Coca Cola x 1L",
+    "precio": 2500.0,
+    "stock": 20
+  }
+]

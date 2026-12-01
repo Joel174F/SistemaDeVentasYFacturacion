@@ -322,6 +322,7 @@ class PantallaControl(tk.Frame):
             self._recargar_costos()
             self.campo_proveedor.limpiar()
             self.campo_compra.limpiar()
+            self.cb_producto.set("")          # obliga a elegir el producto siguiente
             self._actualizar_sugerido()
         else:
             messagebox.showwarning("Atencion", mensaje)
@@ -346,11 +347,24 @@ class PantallaControl(tk.Frame):
         if not messagebox.askyesno("Confirmar cambio de precio", pregunta):
             return
 
+        # Primero se guarda el costo, para que aparezca en la tabla de costos cargados
+        ok, mensaje = logica_costos.guardar_costo(
+            producto["codigo"], self.campo_proveedor.obtener(), self.campo_compra.obtener()
+        )
+        if not ok:
+            messagebox.showwarning("Atencion", mensaje)
+            return
+
+        # Despues se cambia el precio de venta del producto
         ok, mensaje = logica_costos.aplicar_precio_a_producto(producto["codigo"], nuevo)
         if ok:
-            messagebox.showinfo("Listo", mensaje)
+            messagebox.showinfo("Listo", "Costo guardado y precio de venta actualizado.")
             self._productos_costos = logica_control.cargar_productos()   # datos al dia
             self._recargar_costos()
+            self.campo_proveedor.limpiar()
+            self.campo_compra.limpiar()
+            self.cb_producto.set("")          # obliga a elegir el producto siguiente
+            self._actualizar_sugerido()
         else:
             messagebox.showwarning("Atencion", mensaje)
 

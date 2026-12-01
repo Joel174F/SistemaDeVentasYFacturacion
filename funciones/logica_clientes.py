@@ -1,4 +1,3 @@
-
 """
 logica_clientes.py
 RESPONSABLE: Companiero C
@@ -9,15 +8,26 @@ from funciones.archivos import leer_json, guardar_json, siguiente_codigo
 
 ARCHIVO = "clientes.json"
 
+# Reglas de los datos (se pueden cambiar aca)
+TELEFONO_MAX = 10      # maximo de numeros del telefono
+DNI_MIN = 7            # cantidad minima de numeros del DNI
+DNI_MAX = 8            # cantidad maxima de numeros del DNI
+
+
+def solo_numeros(texto):
+    """True si el texto tiene unicamente digitos del 0 al 9."""
+    return texto.isascii() and texto.isdigit()
+
 
 def cargar_clientes():
     """Devuelve todos los clientes guardados."""
     return leer_json(ARCHIVO)
 
 
-def verificar_duplicado(clientes, telefono, email, codigo_excluir=None):
-    """Verifica si el telefono o email ya pertenecen a otro cliente."""
+def verificar_duplicado(clientes, telefono, email, dni="", codigo_excluir=None):
+    """Verifica si el DNI, el telefono o el email ya pertenecen a otro cliente."""
 
+    dni = dni.strip()
     telefono = telefono.strip()
     email = email.strip().lower()
 
@@ -27,8 +37,13 @@ def verificar_duplicado(clientes, telefono, email, codigo_excluir=None):
             if str(cliente.get("codigo")) == str(codigo_excluir):
                 continue
 
+        dni_existente = str(cliente.get("dni", "")).strip()
         telefono_existente = str(cliente.get("telefono", "")).strip()
         email_existente = str(cliente.get("email", "")).strip().lower()
+
+        # El DNI identifica a la persona: no puede repetirse.
+        if dni and dni == dni_existente:
+            return "Ya existe un cliente con ese DNI"
 
         if telefono == telefono_existente:
             return "Ya existe un cliente con ese telefono"
@@ -39,18 +54,34 @@ def verificar_duplicado(clientes, telefono, email, codigo_excluir=None):
     return None
 
 
-def validar_datos(nombre, telefono, email):
-    """Valida que todos los campos sean obligatorios."""
+def validar_datos(nombre, telefono, email, dni=""):
+    """Valida los campos obligatorios y el formato del DNI y del telefono."""
 
     nombre = nombre.strip()
+    dni = dni.strip()
     telefono = telefono.strip()
     email = email.strip()
 
     if not nombre:
         return False, "El nombre es obligatorio"
 
+    if not dni:
+        return False, "El DNI es obligatorio"
+
+    if not solo_numeros(dni):
+        return False, "El DNI solo puede tener numeros (sin puntos ni espacios)"
+
+    if not DNI_MIN <= len(dni) <= DNI_MAX:
+        return False, f"El DNI debe tener entre {DNI_MIN} y {DNI_MAX} numeros"
+
     if not telefono:
         return False, "El telefono es obligatorio"
+
+    if not solo_numeros(telefono):
+        return False, "El telefono solo puede tener numeros"
+
+    if len(telefono) > TELEFONO_MAX:
+        return False, f"El telefono puede tener como maximo {TELEFONO_MAX} numeros"
 
     if not email:
         return False, "El email es obligatorio"
@@ -61,23 +92,24 @@ def validar_datos(nombre, telefono, email):
     return True, "Datos correctos"
 
 
-def agregar_cliente(nombre, telefono, email):
+def agregar_cliente(nombre, telefono, email, dni=""):
     """Registra un cliente nuevo."""
 
     nombre = nombre.strip()
+    dni = dni.strip()
     telefono = telefono.strip()
     email = email.strip()
 
     # Validar los campos obligatorios.
-    ok, mensaje = validar_datos(nombre, telefono, email)
+    ok, mensaje = validar_datos(nombre, telefono, email, dni)
 
     if not ok:
         return False, mensaje
 
     clientes = cargar_clientes()
 
-    # Verificar datos duplicados.
-    error = verificar_duplicado(clientes, telefono, email)
+    # Verificar datos duplicados (incluye el DNI).
+    error = verificar_duplicado(clientes, telefono, email, dni)
 
     if error:
         return False, error
@@ -94,6 +126,7 @@ def agregar_cliente(nombre, telefono, email):
     cliente = {
         "codigo": codigo,
         "nombre": nombre,
+        "dni": dni,
         "telefono": telefono,
         "email": email
     }
@@ -105,15 +138,16 @@ def agregar_cliente(nombre, telefono, email):
     return True, "Cliente agregado correctamente"
 
 
-def modificar_cliente(codigo, nombre, telefono, email):
+def modificar_cliente(codigo, nombre, telefono, email, dni=""):
     """Modifica los datos de un cliente existente."""
 
     nombre = nombre.strip()
+    dni = dni.strip()
     telefono = telefono.strip()
     email = email.strip()
 
     # Validar los campos obligatorios.
-    ok, mensaje = validar_datos(nombre, telefono, email)
+    ok, mensaje = validar_datos(nombre, telefono, email, dni)
 
     if not ok:
         return False, mensaje
@@ -125,11 +159,12 @@ def modificar_cliente(codigo, nombre, telefono, email):
 
         if str(cliente.get("codigo")) == str(codigo):
 
-            # Comprobar datos duplicados.
+            # Comprobar datos duplicados (ignora al propio cliente).
             error = verificar_duplicado(
                 clientes,
                 telefono,
                 email,
+                dni,
                 codigo_excluir=codigo
             )
 
@@ -138,6 +173,7 @@ def modificar_cliente(codigo, nombre, telefono, email):
 
             # Actualizar informacion.
             cliente["nombre"] = nombre
+            cliente["dni"] = dni
             cliente["telefono"] = telefono
             cliente["email"] = email
 

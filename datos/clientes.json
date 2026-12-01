@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "codigo": 1,
+    "nombre": "Juan Cordoba",
+    "dni": "27987373",
+    "telefono": "3826787561",
+    "email": "juancaba@gmail.com"
+  },
+  {
+    "codigo": 2,
+    "nombre": "Martin Palermo",
+    "dni": "32345654",
+    "telefono": "3826879080",
+    "email": "mpalermo@gmail.com"
+  },
+  {
+    "codigo": 3,
+    "nombre": "Victor Funes",
+    "dni": "32454367",
+    "telefono": "3821645387",
+    "email": "VF6358@gmail.com"
+  }
+]

@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "codigo": 1,
+    "proveedor": "Ledezma",
+    "precio_compra": 300.0
+  },
+  {
+    "codigo": 2,
+    "proveedor": "Baldo",
+    "precio_compra": 600.0
+  },
+  {
+    "codigo": 3,
+    "proveedor": "Girasol",
+    "precio_compra": 1000.0
+  },
+  {
+    "codigo": 4,
+    "proveedor": "CocaCola",
+    "precio_compra": 1700.0
+  }
+]

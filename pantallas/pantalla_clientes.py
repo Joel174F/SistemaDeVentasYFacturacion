@@ -1,4 +1,3 @@
-
 """
 pantalla_clientes.py
 RESPONSABLE: Companiero C
@@ -17,11 +16,24 @@ from funciones import logica_clientes
 
 
 COLUMNAS = [
-    ("codigo", "Codigo", 70),
-    ("nombre", "Nombre", 180),
-    ("telefono", "Telefono", 120),
-    ("email", "Email", 180),
+    ("codigo", "Codigo", 55),
+    ("nombre", "Nombre", 150),
+    ("dni", "DNI", 85),
+    ("telefono", "Telefono", 95),
+    ("email", "Email", 160),
 ]
+
+
+def texto_permitido(texto, maximo):
+    """True si el texto esta vacio o son solo numeros sin pasar el maximo."""
+    return texto == "" or (texto.isascii() and texto.isdigit() and len(texto) <= maximo)
+
+
+def limitar_a_numeros(campo_formulario, maximo):
+    """No deja escribir letras ni mas numeros que el maximo en ese campo."""
+    entrada = campo_formulario.campo
+    orden = entrada.register(lambda texto: texto_permitido(texto, maximo))
+    entrada.config(validate="key", validatecommand=(orden, "%P"))
 
 
 class PantallaClientes(tk.Frame):
@@ -51,21 +63,26 @@ class PantallaClientes(tk.Frame):
         )
         self.campo_nombre.pack(fill="x")
 
+        self.campo_dni = CampoFormulario(
+            izquierda, "DNI * "
+        )
+        self.campo_dni.pack(fill="x")
+
         self.campo_telefono = CampoFormulario(
-            izquierda, "Telefono *"
+            izquierda, "Telefono * "
         )
         self.campo_telefono.pack(fill="x")
+
+        # Solo deja escribir numeros y respeta el maximo de cada campo
+        limitar_a_numeros(self.campo_dni, logica_clientes.DNI_MAX)
+        limitar_a_numeros(self.campo_telefono, logica_clientes.TELEFONO_MAX)
 
         self.campo_email = CampoFormulario(
             izquierda, "Email *"
         )
         self.campo_email.pack(fill="x")
 
-        Etiqueta(
-            izquierda,
-            "* Todos los campos son obligatorios",
-            "normal"
-        ).pack(anchor="w", pady=5)
+      
 
         Boton(
             izquierda, "Agregar", self.agregar
@@ -114,6 +131,7 @@ class PantallaClientes(tk.Frame):
 
     def limpiar_formulario(self):
         self.campo_nombre.limpiar()
+        self.campo_dni.limpiar()
         self.campo_telefono.limpiar()
         self.campo_email.limpiar()
 
@@ -121,6 +139,7 @@ class PantallaClientes(tk.Frame):
         """Comprueba que todos los campos obligatorios tengan datos."""
 
         nombre = self.campo_nombre.obtener().strip()
+        dni = self.campo_dni.obtener().strip()
         telefono = self.campo_telefono.obtener().strip()
         email = self.campo_email.obtener().strip()
 
@@ -128,6 +147,13 @@ class PantallaClientes(tk.Frame):
             messagebox.showwarning(
                 "Campo obligatorio",
                 "Debes ingresar el nombre del cliente."
+            )
+            return None
+
+        if not dni:
+            messagebox.showwarning(
+                "Campo obligatorio",
+                "Debes ingresar el DNI del cliente."
             )
             return None
 
@@ -145,14 +171,24 @@ class PantallaClientes(tk.Frame):
             )
             return None
 
-        return nombre, telefono, email
+        return nombre, dni, telefono, email
 
     def al_elegir_fila(self, fila):
         """Carga los datos del cliente seleccionado."""
 
         self.campo_nombre.escribir(fila["nombre"])
-        self.campo_telefono.escribir(fila["telefono"])
+        # Los clientes cargados antes de pedir el DNI pueden no tenerlo
+        self.escribir_en_campo(self.campo_dni, fila.get("dni", ""))
+        self.escribir_en_campo(self.campo_telefono, fila["telefono"])
         self.campo_email.escribir(fila["email"])
+
+    def escribir_en_campo(self, campo, texto):
+        """Escribe en un campo con limite sin que el propio limite lo rechace."""
+
+        entrada = campo.campo
+        entrada.config(validate="none")
+        campo.escribir(texto)
+        entrada.config(validate="key")
 
     def mostrar_resultado(self, ok, mensaje):
         """Muestra el resultado de la operacion."""
@@ -173,7 +209,7 @@ class PantallaClientes(tk.Frame):
         if datos is None:
             return
 
-        nombre, telefono, email = datos
+        nombre, dni, telefono, email = datos
 
         confirmar = messagebox.askyesno(
             "Confirmar registro",
@@ -186,7 +222,8 @@ class PantallaClientes(tk.Frame):
         ok, mensaje = logica_clientes.agregar_cliente(
             nombre,
             telefono,
-            email
+            email,
+            dni
         )
 
         self.mostrar_resultado(ok, mensaje)
@@ -209,7 +246,7 @@ class PantallaClientes(tk.Frame):
         if datos is None:
             return
 
-        nombre, telefono, email = datos
+        nombre, dni, telefono, email = datos
 
         confirmar = messagebox.askyesno(
             "Confirmar cambios",
@@ -223,7 +260,8 @@ class PantallaClientes(tk.Frame):
             fila["codigo"],
             nombre,
             telefono,
-            email
+            email,
+            dni
         )
 
         self.mostrar_resultado(ok, mensaje)
